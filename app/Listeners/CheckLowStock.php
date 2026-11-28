@@ -33,9 +33,15 @@ class CheckLowStock
         }
     }
 
-    // Usuarios activos que pueden crear compras (por rol o por permiso directo)
+    // Usuarios activos que pueden crear compras (por rol o por permiso directo), y el usuario que hace la venta para ver la alerta
     private function recipients()
     {
-        return User::permission('crear-compras')->where('active', true)->get();
+        $users = User::permission('crear-compras')->where('active', true)->get();
+
+        if (auth()->check() && ! $users->contains('id', auth()->id())) {
+            $users->push(auth()->user());
+        }
+
+        return $users;
     }
 }
